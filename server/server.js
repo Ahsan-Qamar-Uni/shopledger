@@ -9,10 +9,16 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 // Load environment variables
 dotenv.config();
 
-// Connect to Database
-connectDB();
+// Connect to Database at startup on long-running hosts. Vercel pauses the process between
+// requests, which would freeze a background connection, so there each API request awaits it instead.
+if (!process.env.VERCEL) {
+  connectDB().catch(() => process.exit(1));
+}
 
 const app = express();
+
+// Vercel/Render sit behind one proxy hop; needed so rate limiting sees the real client IP
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(helmet());
@@ -57,18 +63,6 @@ const transactionRoutes = require('./routes/transactionRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/customers', customerRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/transactions', transactionRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/expenses', expenseRoutes);
-app.use('/api/register-cashier', (req, res, next) => {
-  req.url = '/register-cashier';
-  authRoutes(req, res, next);
-});
-
 // Health check endpoint (for Render / Vercel uptime monitoring and zero-downtime deploys)
 const healthHandler = (req, res) => {
   res.status(200).json({
@@ -80,6 +74,32 @@ const healthHandler = (req, res) => {
 };
 app.get('/api/health', healthHandler);
 app.get('/health', healthHandler);
+
+// Everything below needs the database
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(503).json({
+      success: false,
+      message: 'Database is temporarily unavailable, please try again',
+      error: {}
+    });
+  }
+});
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/expenses', expenseRoutes);
+app.use('/api/register-cashier', (req, res, next) => {
+  req.url = '/register-cashier';
+  authRoutes(req, res, next);
+});
 
 // 404 Route Handler
 app.use(notFound);
