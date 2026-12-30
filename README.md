@@ -16,7 +16,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.3.3-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 
-[Live Demo](https://shopledger.vercel.app) • [API Health](https://shopledger-api.onrender.com/api/health) • [Project Report](V2_PROJECT_REPORT.md) • [Demo Script](DEMO_SCRIPT.md) • [Deployment Guide](DEPLOYMENT.md)
+[Live Demo](https://shopledger-khata.vercel.app) • [API Health](https://shopledger-khata-api.vercel.app/api/health) • [Project Report](V2_PROJECT_REPORT.md) • [Demo Script](DEMO_SCRIPT.md) • [Deployment Guide](DEPLOYMENT.md)
 
 </div>
 
@@ -32,13 +32,13 @@ Traditional khata apps record sales as loose, isolated documents—leaving shops
 
 ## 🚀 Live Deployments & Demo Accounts
 
-Explore the live production environment deployed on the **Vercel Edge Network** (Frontend) and **Render** (Backend API):
+Explore the live production environment deployed on **Vercel** (Frontend and Backend API):
 
 | Service | Endpoint URL | Status |
 | :--- | :--- | :--- |
-| **Frontend Application** | [https://shopledger.vercel.app](https://shopledger.vercel.app) | Production (Vercel) |
-| **Backend REST API** | [https://shopledger-api.onrender.com/api](https://shopledger-api.onrender.com/api) | Production (Render) |
-| **Health Check Monitor** | [https://shopledger-api.onrender.com/api/health](https://shopledger-api.onrender.com/api/health) | 200 OK |
+| **Frontend Application** | [https://shopledger-khata.vercel.app](https://shopledger-khata.vercel.app) | Production (Vercel) |
+| **Backend REST API** | [https://shopledger-khata-api.vercel.app/api](https://shopledger-khata-api.vercel.app/api) | Production (Vercel) |
+| **Health Check Monitor** | [https://shopledger-khata-api.vercel.app/api/health](https://shopledger-khata-api.vercel.app/api/health) | 200 OK |
 
 ### 🔐 Pre-Seeded Interactive Demo Credentials
 
