@@ -60,7 +60,7 @@ const Layout = () => {
       {/* Tablet & Desktop Sidebar (Collapsible) */}
       <aside className={`sidebar ${isCollapsed ? 'is-collapsed' : ''}`}>
         <div className={`logo-box ${isCollapsed ? 'collapsed' : ''}`}>
-          <div className="flex items-center gap-3 overflow-hidden">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="logo-mark flex-shrink-0">
               <BookOpen className="w-5 h-5 text-white" />
             </div>
@@ -180,7 +180,7 @@ const Layout = () => {
           </div>
         </header>
 
-        <main className="p-4 md:p-10 max-w-[1180px] mx-auto min-h-[calc(100vh-var(--nav-h))] pb-24 md:pb-14">
+        <main className="w-full p-4 md:p-10 max-w-[1180px] mx-auto min-h-[calc(100vh-var(--nav-h))] pb-24 md:pb-14">
           <Outlet />
         </main>
       </div>

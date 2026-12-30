@@ -670,6 +670,27 @@ button {
     width: 100%;
   }
 
+  .logo-box b,
+  .logo-box small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .logo-box b {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .logo-box small {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
   .logo-box.collapsed {
     flex-direction: column;
     align-items: center;
@@ -1739,6 +1760,11 @@ div.ccard:hover {
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+@media (max-width: 479px) {
+  .seg button {
+    padding: 0 8px;
+  }
 }
 .seg button.active {
   background: var(--surface);
