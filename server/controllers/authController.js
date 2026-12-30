@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { escapeRegex } = require('../utils/regex');
 
 /**
  * @desc    Register a new user
@@ -7,7 +8,7 @@ const User = require('../models/User');
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, shopName, role } = req.body;
+    const { name, email, password, shopName } = req.body;
 
     const normalizedEmail = email.toLowerCase().trim();
 
@@ -21,13 +22,26 @@ const register = async (req, res, next) => {
       });
     }
 
-    // Create user (Public registration defaults to Shop Owner)
+    // Cashiers are matched to their owner by shop name, so each shop name can be registered only once
+    const normalizedShopName = shopName.trim();
+    const existingShop = await User.exists({
+      shopName: new RegExp(`^${escapeRegex(normalizedShopName)}$`, 'i')
+    });
+    if (existingShop) {
+      return res.status(400).json({
+        success: false,
+        message: 'This shop name is already registered. Please choose a different name',
+        error: {}
+      });
+    }
+
+    // Public registration always creates a Shop Owner; cashiers are added by their owner
     const user = await User.create({
       name,
       email: normalizedEmail,
       passwordHash: password,
-      shopName,
-      role: role || 'Owner'
+      shopName: normalizedShopName,
+      role: 'Owner'
     });
 
     // Generate token
@@ -132,7 +146,7 @@ const getMe = async (req, res, next) => {
  */
 const registerCashier = async (req, res, next) => {
   try {
-    const { name, email, password, shopName } = req.body;
+    const { name, email, password } = req.body;
 
     const normalizedEmail = email.toLowerCase().trim();
 
@@ -146,15 +160,12 @@ const registerCashier = async (req, res, next) => {
       });
     }
 
-    // Cashier belongs to the owner's shop unless explicitly specified
-    const targetShopName = shopName && shopName.trim() ? shopName.trim() : req.user.shopName;
-
-    // Create cashier with fixed role 'Cashier'
+    // Create cashier with fixed role 'Cashier', always in the calling owner's shop
     const cashier = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       passwordHash: password,
-      shopName: targetShopName,
+      shopName: req.user.shopName,
       role: 'Cashier'
     });
 

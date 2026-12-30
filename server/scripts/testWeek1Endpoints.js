@@ -56,6 +56,7 @@ async function runTests() {
     // Clean up test data
     const testEmailOwner = `test-owner-${Date.now()}@test.com`;
     const testEmailCashier = `test-cashier-${Date.now()}@test.com`;
+    const testEmailCashier2 = `test-cashier-2-${Date.now()}@test.com`;
 
     // ----------------------------------------------------
     // Test 1: User Registration with Roles (Owner & Cashier)
@@ -75,20 +76,56 @@ async function runTests() {
     }
     logPass('POST /api/auth/register (Owner with role="Owner")');
 
-    const cashierRes = await apiRequest('/auth/register', {
+    const cashierRes = await apiRequest('/auth/register-cashier', {
       method: 'POST',
+      token: ownerRes.data.token,
       body: JSON.stringify({
         name: 'Test Cashier',
         email: testEmailCashier,
-        password: 'Password123!',
-        shopName: 'Super Test Store',
-        role: 'Cashier'
+        password: 'Password123!'
       })
     });
     if (cashierRes.status !== 201 || cashierRes.data.user?.role !== 'Cashier') {
       logFail('Register User as Cashier', cashierRes.data);
     }
-    logPass('POST /api/auth/register (Cashier with default/explicit role="Cashier")');
+    logPass('POST /api/auth/register-cashier (Owner adds a Cashier)');
+
+    // Public signup must never grant access to an existing shop
+    const cashierSignup = await apiRequest('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Intruder',
+        email: `intruder-1-${Date.now()}@test.com`,
+        password: 'Password123!',
+        shopName: ownerRes.data.user.shopName,
+        role: 'Cashier'
+      })
+    });
+    if (cashierSignup.status !== 400) logFail('Public signup as Cashier must be rejected', cashierSignup.data);
+    const duplicateShop = await apiRequest('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Intruder',
+        email: `intruder-2-${Date.now()}@test.com`,
+        password: 'Password123!',
+        shopName: ` ${ownerRes.data.user.shopName.toUpperCase()} `
+      })
+    });
+    if (duplicateShop.status !== 400) logFail('Duplicate shop name must be rejected', duplicateShop.data);
+    const otherShop = await apiRequest('/auth/register-cashier', {
+      method: 'POST',
+      token: ownerRes.data.token,
+      body: JSON.stringify({
+        name: 'Test Cashier 2',
+        email: testEmailCashier2,
+        password: 'Password123!',
+        shopName: 'Someone Elses Shop'
+      })
+    });
+    if (otherShop.status !== 201 || otherShop.data.user?.shopName !== ownerRes.data.user.shopName) {
+      logFail('Cashier must always join the calling owner shop', otherShop.data);
+    }
+    logPass('Signup cannot join, duplicate or add cashiers to another shop');
 
     // ----------------------------------------------------
     // Test 2: User Login & JWT Token
@@ -363,7 +400,7 @@ async function runTests() {
     console.log('========================================\n');
 
     // Clean up test data from DB
-    await User.deleteMany({ email: { $in: [testEmailOwner, testEmailCashier] } });
+    await User.deleteMany({ email: { $in: [testEmailOwner, testEmailCashier, testEmailCashier2] } });
     await Product.deleteOne({ _id: productId });
     await Customer.deleteOne({ _id: customerId });
     await Transaction.deleteMany({ customerId });

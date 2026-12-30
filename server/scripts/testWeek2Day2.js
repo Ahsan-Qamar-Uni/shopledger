@@ -69,18 +69,22 @@ async function runTests() {
     const ownerToken = ownerRegRes.data.token;
     logPass('Setup: Registered Owner');
 
-    const cashierRegRes = await apiRequest('/auth/register', {
+    const cashierRegRes = await apiRequest('/auth/register-cashier', {
       method: 'POST',
+      token: ownerToken,
       body: JSON.stringify({
         name: 'Existing Cashier',
         email: cashierEmail,
-        password: 'Password123!',
-        shopName: 'Metro General Store',
-        role: 'Cashier'
+        password: 'Password123!'
       })
     });
     if (cashierRegRes.status !== 201) logFail('Register Cashier failed', cashierRegRes.data);
-    const cashierToken = cashierRegRes.data.token;
+    const cashierLogin = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: cashierEmail, password: 'Password123!' })
+    });
+    if (cashierLogin.status !== 200) logFail('Cashier login failed', cashierLogin.data);
+    const cashierToken = cashierLogin.data.token;
     logPass('Setup: Registered Existing Cashier');
 
     // ----------------------------------------------------

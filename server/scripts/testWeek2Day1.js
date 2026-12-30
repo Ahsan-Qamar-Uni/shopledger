@@ -74,18 +74,22 @@ async function runTests() {
     const ownerId = regOwner.data.user.id;
     logPass('Setup: Registered Owner and acquired token');
 
-    const regCashier = await apiRequest('/auth/register', {
+    const regCashier = await apiRequest('/auth/register-cashier', {
       method: 'POST',
+      token: ownerToken,
       body: JSON.stringify({
         name: 'Floor Cashier',
         email: cashierEmail,
-        password: 'Password123!',
-        shopName: 'Super Mega Shop',
-        role: 'Cashier'
+        password: 'Password123!'
       })
     });
     if (regCashier.status !== 201) logFail('Register Cashier failed', regCashier.data);
-    const cashierToken = regCashier.data.token;
+    const cashierLogin = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: cashierEmail, password: 'Password123!' })
+    });
+    if (cashierLogin.status !== 200) logFail('Cashier login failed', cashierLogin.data);
+    const cashierToken = cashierLogin.data.token;
     const cashierId = regCashier.data.user.id;
     logPass('Setup: Registered Cashier and acquired token');
 
